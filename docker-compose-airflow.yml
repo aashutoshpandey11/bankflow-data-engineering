@@ -1,10 +1,18 @@
+
 x-airflow-common:
   &airflow-common
-  image: apache/airflow:2.10.5
-  environment:
+  build:
+    context: .
+    dockerfile: Dockerfile
+  image: bankflow-airflow:latest
+  env_file:
+    - .env
+
+  environment: &airflow-environment
+    DB_HOST: host.docker.internal
     AIRFLOW__CORE__EXECUTOR: CeleryExecutor
-    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres/airflow
-    AIRFLOW__CELERY__RESULT_BACKEND: db+postgresql://airflow:airflow@postgres/airflow
+    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:${AIRFLOW_DB_PASSWORD}@postgres/airflow
+    AIRFLOW__CELERY__RESULT_BACKEND: db+postgresql://airflow:${AIRFLOW_DB_PASSWORD}@postgres/airflow
     AIRFLOW__CELERY__BROKER_URL: redis://:@redis:6379/0
     AIRFLOW__CORE__FERNET_KEY: ''
     AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: 'true'
@@ -17,6 +25,8 @@ x-airflow-common:
     - ./logs:/opt/airflow/logs
     - ./plugins:/opt/airflow/plugins
     - ./config:/opt/airflow/config
+    - ./src:/opt/airflow/src
+    - ./data:/opt/airflow/data
 
   user: "${AIRFLOW_UID:-50000}:0"
   depends_on:
@@ -29,7 +39,7 @@ services:
     image: postgres:13
     environment:
       POSTGRES_USER: airflow
-      POSTGRES_PASSWORD: airflow
+      POSTGRES_PASSWORD: ${AIRFLOW_DB_PASSWORD}
       POSTGRES_DB: airflow
     volumes:
       - postgres-db-volume:/var/lib/postgresql/data
@@ -46,7 +56,11 @@ services:
 
   airflow-webserver:
     <<: *airflow-common
-    command: webserver
+    environment:
+      AIRFLOW__WEBSERVER__WORKERS: "1"
+      <<: *airflow-environment
+      AIRFLOW__WEBSERVER__WEB_SERVER_MASTER_TIMEOUT: '300'
+    command: webserver --workers 1
     ports:
       - "8080:8080"
     healthcheck:
@@ -76,7 +90,7 @@ services:
         airflow db migrate
         airflow users create \
           --username admin \
-          --password admin \
+          --password "${AIRFLOW_ADMIN_PASSWORD}" \
           --firstname BankFlow \
           --lastname Admin \
           --role Admin \

@@ -231,6 +231,39 @@ def validate_account_balances(accounts):
 # Main Validation Pipeline
 # -----------------------------------
 
+def validate_row_counts(
+    customers,
+    accounts,
+    merchants,
+    transactions
+):
+    expected_counts = {
+        "customers": 1000,
+        "accounts": 1500,
+        "merchants": 200,
+        "transactions": 50000
+    }
+
+    datasets = {
+        "customers": customers,
+        "accounts": accounts,
+        "merchants": merchants,
+        "transactions": transactions
+    }
+
+    for name, dataframe in datasets.items():
+        expected = expected_counts[name]
+        actual = len(dataframe)
+
+        if actual != expected:
+            raise ValueError(
+                f"{name}: expected {expected} rows, got {actual}"
+            )
+
+    print("Row-count validation passed")
+
+
+
 def main():
 
     print("Starting BankFlow data validation...\n")
@@ -242,6 +275,13 @@ def main():
     print(f"Accounts: {len(accounts):,}")
     print(f"Merchants: {len(merchants):,}")
     print(f"Transactions: {len(transactions):,}\n")
+
+    validate_row_counts(
+        customers,
+        accounts,
+        merchants,
+        transactions
+    )
 
     validate_columns(
         customers,

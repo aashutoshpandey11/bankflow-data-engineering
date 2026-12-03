@@ -1,7 +1,37 @@
+
+# Python virtual environment
 venv/
+.venv/
+
+# Environment variables and secrets
 .env
+.env.*
+!.env.example
+
+# Python cache
 __pycache__/
-*.pyc
+*.py[cod]
 .ipynb_checkpoints/
+
+# Generated data
 data/raw/*
 data/processed/*
+
+# Database backups
+backups/
+*.dump
+*.backup
+
+# Airflow logs
+logs/
+
+# Build and distribution files
+.dist/
+build/
+dist/
+
+# IDE and operating system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

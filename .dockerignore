@@ -1,0 +1,28 @@
+﻿# Environment files
+.env
+.env.*
+
+# Python environments and cache
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# Git
+.git/
+
+# Generated data and logs
+data/
+logs/
+
+# Database backups
+backups/
+*.dump
+*.backup
+
+# Power BI report (not needed inside the Airflow image)
+*.pbix
+
+# IDE files
+.vscode/
+.idea/
