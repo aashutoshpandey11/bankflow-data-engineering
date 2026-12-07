@@ -1,79 +1,141 @@
-﻿# BankFlow - Banking Data Engineering & Analytics Pipeline
+﻿# BankFlow – Banking Data Engineering & Analytics Pipeline
 
-An end-to-end data engineering project that generates, validates, transforms, and loads synthetic banking transaction data into a PostgreSQL analytics warehouse. The pipeline is orchestrated using Apache Airflow and Docker, with Power BI dashboards for analytics and reporting.
+An end-to-end Data Engineering and Analytics project that generates, validates, transforms, and processes synthetic banking transaction data using Python, PostgreSQL, and Apache Airflow. The project also includes interactive dashboards, Docker-based orchestration, CI/CD automation, Infrastructure as Code, and application logging.
+
+**BankFlow processes 50,000 synthetic banking transactions** through an automated data pipeline and loads them into a PostgreSQL analytics warehouse for reporting and analysis.
+
+## Live Dashboard
+
+**[Open BankFlow Analytics Dashboard](https://bankflow-analytics.streamlit.app/)**
+
+The interactive Streamlit dashboard connects to a cloud-hosted PostgreSQL database and provides insights into banking transactions.
 
 ## Project Overview
 
-BankFlow demonstrates a complete data engineering workflow, from data generation to analytical reporting.
-
-The project processes **50,000 synthetic banking transactions** and builds a structured analytics warehouse using PostgreSQL.
+BankFlow demonstrates an end-to-end data engineering workflow, from synthetic data generation to analytics and dashboard deployment.
 
 ### Key Features
 
-- Automated synthetic banking data generation using Python and Faker
-- Data validation and transformation with Pandas
-- PostgreSQL database loading and verification
-- Automated pipeline orchestration using Apache Airflow
-- Docker-based environment for running Airflow services
-- Dimensional data warehouse with fact and dimension tables
-- SQL queries for business and transaction analysis
-- Power BI dashboard with four analytical report pages
+- Synthetic banking data generation using Python and Faker.
+- Data validation and transformation using Pandas.
+- PostgreSQL database loading and verification.
+- Automated workflow orchestration using Apache Airflow.
+- Docker and Docker Compose for containerized services.
+- Dimensional data warehouse with fact and dimension tables.
+- SQL queries for business and transaction analysis.
+- Power BI dashboard for analytical reporting.
+- Interactive Streamlit dashboard using Plotly.
+- Neon PostgreSQL for cloud database hosting.
+- GitHub Actions for continuous integration.
+- Azure Bicep for Infrastructure as Code validation.
+- Centralized Python logging for application monitoring.
 
 ## Technology Stack
 
 | Technology | Purpose |
 |---|---|
-| Python | Data generation and processing |
+| Python 3.12.6 | Data generation and processing |
 | Pandas | Data transformation |
 | PostgreSQL | Database and analytics warehouse |
 | Apache Airflow | Workflow orchestration |
 | Docker | Containerization |
+| Docker Compose | Multi-container environment |
 | SQL | Data analysis and warehouse queries |
-| Power BI | Data visualization and reporting |
 | Faker | Synthetic data generation |
+| Power BI | Business intelligence and reporting |
+| Streamlit | Interactive web dashboard |
+| Plotly | Interactive data visualizations |
+| Neon | Cloud-hosted PostgreSQL database |
+| Git and GitHub | Version control and source code management |
+| GitHub Actions | CI/CD and automated validation |
+| Pytest | Automated testing |
+| Azure Bicep | Infrastructure as Code |
+| Python Logging | Application monitoring and debugging |
 
-## Pipeline Architecture
+## System Architecture
 
 ```text
-Synthetic Data Generation
-          |
-          v
-     Data Validation
-          |
-          v
-   Data Transformation
-          |
-          v
-   PostgreSQL Loading
-          |
-          v
-   Database Verification
-          |
-          v
- Analytics Warehouse Loading
-          |
-          v
-     Power BI Dashboard
+              SYNTHETIC DATA
+              Python + Faker
+                    |
+                    v
+              DATA VALIDATION
+                    |
+                    v
+             TRANSFORMATION
+                Pandas
+                    |
+                    v
+             POSTGRESQL
+              Data Loading
+                    |
+                    v
+          DATABASE VERIFICATION
+                    |
+                    v
+          ANALYTICS WAREHOUSE
+          Fact & Dimension Tables
+                    |
+             +------+------+
+             |             |
+             v             v
+         POWER BI       STREAMLIT
+         Reporting      Dashboard
+                            |
+                            v
+                     PLOTLY CHARTS
 ```
 
-## Airflow Pipeline
+### DevOps and Deployment Workflow
+
+```text
+       DEVELOPER CHANGES
+              |
+              v
+        GITHUB REPOSITORY
+              |
+              v
+       GITHUB ACTIONS CI
+              |
+       +------+------+
+       |             |
+       v             v
+   PYTHON TESTS   BICEP VALIDATION
+       |             |
+       +------+------+
+              |
+              v
+       VALIDATION RESULTS
+
+       STREAMLIT CLOUD
+              |
+              v
+       BANKFLOW DASHBOARD
+              |
+              v
+       NEON POSTGRESQL
+```
+
+## Data Engineering Pipeline
 
 The project uses an Apache Airflow DAG named `bankflow_pipeline`.
 
 The DAG contains six sequential tasks:
 
-1. **generate_data** - Generates synthetic banking data.
-2. **validate_data** - Checks data quality, missing values, duplicates, and relationships.
-3. **transform_data** - Cleans and prepares the data for loading.
-4. **load_postgres** - Loads processed data into PostgreSQL.
-5. **verify_postgres** - Verifies the loaded database records.
-6. **load_warehouse** - Builds the analytics warehouse tables.
+1. **generate_data** – Generates synthetic banking data.
+2. **validate_data** – Checks data quality, missing values, duplicates, and relationships.
+3. **transform_data** – Cleans and prepares the data for loading.
+4. **load_postgres** – Loads processed data into PostgreSQL.
+5. **verify_postgres** – Verifies the loaded database records.
+6. **load_warehouse** – Loads data into the analytics warehouse.
+
+The pipeline is orchestrated using Apache Airflow and runs in a Docker-based environment.
 
 ### Successful Pipeline Execution
 
 The complete six-task Airflow pipeline was successfully executed.
 
-The warehouse loading task reported:
+The analytics warehouse contains:
 
 | Warehouse Table | Records |
 |---|---:|
@@ -87,78 +149,178 @@ The warehouse loading task reported:
 
 ## Analytics Warehouse
 
-The project uses a dimensional warehouse structure with:
+The project uses a dimensional data warehouse structure to support analytical queries.
 
-**Dimension tables**
+### Dimension Tables
 
 - `analytics.dim_customers`
 - `analytics.dim_accounts`
 - `analytics.dim_merchants`
 - `analytics.dim_date`
 
-**Fact table**
+### Fact Table
 
 - `analytics.fact_transactions`
 
-This structure supports analytical queries across customers, accounts, merchants, dates, and transactions.
+The warehouse supports analysis across customers, accounts, merchants, dates, and transactions.
 
 ## SQL Analytics
 
 The project includes SQL queries for:
 
-- Monthly transaction analysis
-- Top merchant analysis
-- Category-based transaction analysis
-- Customer transaction analysis
-- Transaction status analysis
+- Monthly transaction analysis.
+- Top merchant analysis.
+- Category-based transaction analysis.
+- Customer transaction analysis.
+- Transaction status analysis.
 
 SQL files are available in the `sql/analytics/` directory.
 
-## Power BI Dashboard
+## Dashboards and Reporting
 
-The Power BI report contains four pages:
+### Streamlit Analytics Dashboard
 
-1. **Overview** - Key performance indicators and overall transaction insights.
-2. **Category Analysis** - Transaction activity across merchant categories.
-3. **Customer Analysis** - Customer-level transaction insights.
-4. **Transaction Status Analysis** - Analysis of completed, pending, and failed transactions.
+The Streamlit dashboard provides interactive visualizations of the banking transaction warehouse.
 
-The dashboard connects to the PostgreSQL analytics warehouse.
+Features include:
+
+- Transaction KPIs.
+- Transaction amount analysis.
+- Transaction status analysis.
+- Merchant and category analysis.
+- Interactive Plotly charts.
+- PostgreSQL data integration.
+
+**Live application:** [BankFlow Analytics](https://bankflow-analytics.streamlit.app/)
+
+### Power BI Dashboard
+
+The Power BI report contains four analytical pages:
+
+1. **Overview** – Key performance indicators and overall transaction insights.
+2. **Category Analysis** – Transaction activity across merchant categories.
+3. **Customer Analysis** – Customer-level transaction insights.
+4. **Transaction Status Analysis** – Completed, pending, and failed transaction analysis.
 
 Report file: `BankFlow_Analytics_Dashboard.pbix`
+
+## DevOps and CI/CD
+
+BankFlow incorporates DevOps practices to automate validation and improve application reliability.
+
+### Docker and Docker Compose
+
+- Containerized the Airflow environment.
+- Used Docker Compose to manage multiple services.
+- Created a custom Dockerfile for the Airflow environment.
+
+### GitHub Actions
+
+Implemented a GitHub Actions workflow to automate:
+
+- Python dependency installation.
+- Python compilation checks.
+- Pytest execution.
+- Azure Bicep template validation.
+- Bicep linting and build checks.
+
+Workflow configuration: `.github/workflows/ci.yml`
+
+### Infrastructure as Code – Azure Bicep
+
+Created Azure Bicep templates to define infrastructure configuration.
+
+The current template includes:
+
+- Azure Storage Account.
+- Standard locally redundant storage configuration.
+- HTTPS-only traffic.
+- Minimum TLS version configuration.
+- Public blob access disabled.
+
+The Bicep templates have been validated locally and through GitHub Actions.
+
+**Note:** Azure resources have not been deployed. The project currently demonstrates Infrastructure as Code development and validation.
+
+## Application Logging and Monitoring
+
+Implemented centralized Python logging to improve application debugging and operational visibility.
+
+The logging implementation includes:
+
+- Timestamps.
+- Log severity levels.
+- Module names.
+- PostgreSQL connection status.
+- Database query results.
+- Dashboard startup events.
+- Transaction data-loading events.
+- Exception logging for database and dashboard errors.
+
+Example application logs:
+
+```text
+2026-12-07 11:24:50 | INFO | __main__ |
+Loading transaction data from PostgreSQL.
+
+2026-12-07 11:24:54 | INFO | __main__ |
+Successfully loaded 50000 transactions.
+```
+
+Logging is available in the local terminal and Streamlit Cloud application logs.
+
+## Cloud Infrastructure
+
+The project uses:
+
+| Service | Purpose |
+|---|---|
+| Neon PostgreSQL | Cloud-hosted analytics database |
+| Streamlit Community Cloud | Public dashboard hosting |
+| GitHub | Source code and version control |
+| GitHub Actions | Automated CI workflow |
+
+The Streamlit dashboard is deployed separately from the local Docker-based Airflow environment.
 
 ## Project Structure
 
 ```text
 bankflow-data-engineering/
 │
-├── config/
+├── .github/
+│   └── workflows/
+│       └── ci.yml
+│
+├── dashboard/
+│   ├── app.py
+│   └── requirements.txt
+│
 ├── dags/
 │   └── bankflow_pipeline.py
 │
-├── data/
-│   ├── raw/
-│   └── processed/
+├── infra/
+│   └── azure/
+│       ├── main.bicep
+│       └── dev.bicepparam
 │
-├── plugins/
 ├── sql/
 │   ├── analytics/
 │   └── warehouse/
+│       └── create_warehouse.sql
 │
 ├── src/
 │   ├── ingestion/
-│   │   └── generate_data.py
 │   ├── loading/
-│   │   ├── load_to_postgres.py
-│   │   └── load_to_snowflake.py
+│   │   └── load_to_postgres.py
 │   ├── transformation/
-│   │   └── transform_data.py
 │   ├── utils/
-│   │   └── database.py
+│   │   ├── database.py
+│   │   └── logger.py
 │   ├── validation/
-│   │   └── validate_data.py
 │   └── warehouse/
 │       └── load_warehouse.py
+│
+├── tests/
 │
 ├── .dockerignore
 ├── .env.example
@@ -166,41 +328,43 @@ bankflow-data-engineering/
 ├── Dockerfile
 ├── docker-compose-airflow.yml
 ├── requirements.txt
-├── check_tables.py
 ├── README.md
 └── BankFlow_Analytics_Dashboard.pbix
 ```
 
-Generated data, local environment files, database backups, Python virtual environments, and Airflow logs are excluded from Git tracking.
+*The structure above highlights the main project components.*
 
 ## Getting Started
 
 ### Prerequisites
 
-Make sure you have installed:
+Install the following tools:
 
-- Python
+- Python 3.12
 - Docker Desktop
 - PostgreSQL
 - Git
-- Power BI Desktop (for viewing the dashboard)
+- Power BI Desktop (optional, for viewing the Power BI report)
 
 ### 1. Clone the Repository
 
 ```powershell
-git clone <YOUR_GITHUB_REPOSITORY_URL>
+git clone https://github.com/aashutoshpandey11/bankflow-data-engineering.git
+
 cd bankflow-data-engineering
 ```
 
 ### 2. Configure Environment Variables
 
-Create your local environment file from the provided example:
+Create a local environment file:
 
 ```powershell
 Copy-Item .env.example .env
 ```
 
-Open `.env` and update the PostgreSQL configuration:
+Update the PostgreSQL configuration in `.env` with your own local database credentials.
+
+Example configuration:
 
 ```env
 DB_HOST=host.docker.internal
@@ -210,81 +374,106 @@ DB_USER=your_database_user
 DB_PASSWORD=your_database_password
 ```
 
-Make sure your PostgreSQL database is running and accessible from Docker.
+The `host.docker.internal` hostname allows Docker containers to connect to PostgreSQL running on the host machine.
 
-The project uses `host.docker.internal` to connect from Airflow containers to PostgreSQL running on the host machine.
+Make sure PostgreSQL is running and accessible.
 
-Never commit `.env` or expose your database credentials.
+**Security:** Never commit `.env` files, database passwords, or other credentials to GitHub.
 
 ### 3. Start the Airflow Environment
 
-Make sure Docker Desktop is running, then execute:
+Make sure Docker Desktop is running.
+
+Execute:
 
 ```powershell
 docker compose -f docker-compose-airflow.yml up -d --build
 ```
 
-Docker builds the custom Airflow image using the `Dockerfile` and installs the dependencies listed in `requirements.txt`.
+Docker builds the custom Airflow image using the project Dockerfile and starts the configured services.
 
 ### 4. Access Apache Airflow
 
-Open the Airflow web interface:
+Open:
 
-`http://localhost:8080`
+```text
+http://localhost:8080
+```
 
-The local development configuration creates an Airflow administrator account:
-
-- Username: `admin`
-- Password: `admin`
-
-These are development credentials. Change them before exposing the Airflow interface beyond your local environment.
+Log in using the Airflow administrator credentials configured for your local environment.
 
 ### 5. Run the Pipeline
 
-1. Log in to the Airflow web interface.
-2. Locate the `bankflow_pipeline` DAG.
+1. Locate the `bankflow_pipeline` DAG.
+2. Enable the DAG if required.
 3. Trigger a DAG run.
 4. Monitor the six tasks in the Graph or Grid view.
-5. Check the task logs to review execution results.
+5. Review task logs to inspect execution results.
 
-### 6. View the Power BI Dashboard
+### 6. Run the Streamlit Dashboard Locally
+
+Install dashboard dependencies:
+
+```powershell
+pip install -r dashboard/requirements.txt
+```
+
+Start the application:
+
+```powershell
+streamlit run dashboard/app.py
+```
+
+Configure the appropriate PostgreSQL connection settings before starting the dashboard.
+
+### 7. View the Power BI Dashboard
 
 Open `BankFlow_Analytics_Dashboard.pbix` using Power BI Desktop.
 
-Connect to your configured PostgreSQL analytics database if prompted.
+Connect to the appropriate PostgreSQL analytics database if prompted.
 
-## Data Quality and Verification
+## Data Quality and Testing
 
-The project includes validation and verification steps to check:
+The project includes validation and verification steps for:
 
-- Required columns
-- Missing values
-- Duplicate identifiers
-- Referential relationships
-- Transaction amount validity
-- Database record counts
-- Analytics warehouse transaction records
+- Required columns.
+- Missing values.
+- Duplicate identifiers.
+- Referential relationships.
+- Transaction amount validity.
+- Database record counts.
+- Analytics warehouse transaction records.
+
+Automated tests are maintained in the `tests/` directory and executed through the GitHub Actions CI workflow.
 
 The successful pipeline execution confirmed that all six Airflow tasks completed and the warehouse transaction verification passed.
 
 ## Future Improvements
 
-- Add automated unit and integration tests.
-- Introduce incremental data loading.
-- Add more advanced data quality checks.
-- Improve pipeline monitoring and failure handling.
+Potential improvements include:
+
+- Expand automated unit and integration test coverage.
+- Implement incremental data loading.
+- Add database health checks.
+- Introduce more advanced data quality checks.
+- Improve pipeline failure notifications and recovery.
 - Expand analytical reporting.
+- Deploy the Azure infrastructure when an appropriate environment is available.
 
 ## Notes
 
-- All banking data in this project is synthetic and does not represent real customers or financial transactions.
+- All banking data is synthetic and does not represent real customers or financial transactions.
 - PostgreSQL is the active database and analytics warehouse.
-- Snowflake integration code and its dependency are retained in the project, but Snowflake is not used in the current executed pipeline.
-- The project is configured primarily for local development using Docker and PostgreSQL.
+- Neon PostgreSQL is used for the deployed dashboard.
+- The Airflow pipeline is configured for local Docker-based execution.
+- Azure Bicep templates are validated but Azure infrastructure has not been deployed.
+- Streamlit Community Cloud hosts the public analytics dashboard.
+- Credentials and environment files must remain outside version control.
 
 ## Author
 
 **Aashutosh Pandey**
 
-- GitHub: https://github.com/aashutoshpandey11
-- LinkedIn: https://linkedin.com/in/aashutoshpandey11
+- GitHub: [aashutoshpandey11](https://github.com/aashutoshpandey11)
+- LinkedIn: [Aashutosh Pandey](https://linkedin.com/in/aashutoshpandey11)
+- Project Repository: [BankFlow Data Engineering](https://github.com/aashutoshpandey11/bankflow-data-engineering)
