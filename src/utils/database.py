@@ -5,8 +5,12 @@ import streamlit as st
 from dotenv import load_dotenv
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import URL, make_url
+from src.utils.logger import get_logger
 
 load_dotenv()
+
+logger = get_logger(__name__)
+
 
 # Prefer the DATABASE_URL environment variable.
 # If unavailable, read it from Streamlit Cloud secrets.
@@ -57,13 +61,9 @@ def test_connection():
     try:
         with engine.connect() as connection:
             result = connection.execute(text("SELECT 1"))
-            print("PostgreSQL connection successful!")
-            print(f"Database test result: {result.scalar()}")
 
-    except Exception as error:
-        print("PostgreSQL connection failed!")
-        print(f"Error: {error}")
+            logger.info("PostgreSQL connection successful.")
+            logger.info("Database test result: %s", result.scalar())
 
-
-if __name__ == "__main__":
-    test_connection()
+    except Exception:
+        logger.exception("PostgreSQL connection failed.")

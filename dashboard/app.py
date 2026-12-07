@@ -9,8 +9,11 @@ from sqlalchemy import text
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT))
 
-
+from src.utils.logger import get_logger
 from src.utils.database import engine
+
+logger = get_logger(__name__)
+logger.info("BankFlow Analytics dashboard started.")
 
 
 st.set_page_config(
@@ -25,6 +28,8 @@ st.caption("Banking transactions | PostgreSQL Analytics Warehouse")
 # Load data
 @st.cache_data(ttl=300)
 def load_data():
+    logger.info("Loading transaction data from PostgreSQL.")
+
     query = """
         SELECT
             f.transaction_id,
@@ -48,8 +53,20 @@ def load_data():
             ON f.date_key = d.date_key
     """
 
-    with engine.connect() as connection:
-        return pd.read_sql(text(query), connection)
+    try:
+        with engine.connect() as connection:
+            df = pd.read_sql(text(query), connection)
+
+        logger.info(
+            "Successfully loaded %s transactions.",
+            len(df),
+        )
+
+        return df
+
+    except Exception:
+        logger.exception("Failed to load transaction data.")
+        raise
 
 
 try:
@@ -150,7 +167,7 @@ try:
                 "transaction_value": "Transaction Value",
             },
         )
-        st.plotly_chart(fig_monthly, use_container_width=True)
+        st.plotly_chart(fig_monthly, width="stretch")
 
     # Status and category charts
     col1, col2 = st.columns(2)
@@ -173,7 +190,7 @@ try:
                 values="Transactions",
                 hole=0.45,
             )
-            st.plotly_chart(fig_status, use_container_width=True)
+            st.plotly_chart(fig_status, width="stretch")
 
     with col2:
         st.subheader("Merchant Category Analysis")
@@ -196,7 +213,7 @@ try:
                     "amount": "Transaction Value",
                 },
             )
-            st.plotly_chart(fig_category, use_container_width=True)
+            st.plotly_chart(fig_category, width="stretch")
 
     # Top merchants
     st.subheader("Top 10 Merchants")
@@ -212,7 +229,7 @@ try:
         .head(10)
     )
 
-    st.dataframe(top_merchants, use_container_width=True)
+    st.dataframe(top_merchants, width="stretch")
 
     # Raw transaction data
     with st.expander("Explore Transaction Records"):
@@ -220,11 +237,16 @@ try:
             filtered_df.sort_values(
                 "transaction_timestamp", ascending=False
             ),
-            use_container_width=True,
+            width="stretch",
         )
 
     st.caption("Data source: BankFlow PostgreSQL Analytics Warehouse")
 
-except Exception as error:
-    st.error("Unable to load BankFlow analytics data.")
-    st.exception(error)
+except Exception:
+    logger.exception(
+        "BankFlow dashboard encountered an unexpected error."
+    )
+    st.error(
+        "Unable to load BankFlow analytics data. Please try again later."
+    )
+
