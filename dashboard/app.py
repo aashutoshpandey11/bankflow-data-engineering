@@ -1,8 +1,14 @@
+import sys
+from pathlib import Path
 
 import streamlit as st
 import pandas as pd
 import plotly.express as px
 from sqlalchemy import text
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(PROJECT_ROOT))
+
 
 from src.utils.database import engine
 
