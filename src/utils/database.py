@@ -4,7 +4,7 @@ import os
 import streamlit as st
 from dotenv import load_dotenv
 from sqlalchemy import create_engine, text
-from sqlalchemy.engine import URL
+from sqlalchemy.engine import URL, make_url
 
 load_dotenv()
 
@@ -20,8 +20,15 @@ if not DATABASE_URL:
 
 # Fall back to the existing local .env configuration.
 if DATABASE_URL:
+    database_url = make_url(DATABASE_URL)
+
+    if database_url.drivername in ("postgresql", "postgres"):
+        database_url = database_url.set(
+            drivername="postgresql+psycopg2"
+        )
+
     engine = create_engine(
-        DATABASE_URL,
+        database_url,
         pool_pre_ping=True,
     )
 else:
