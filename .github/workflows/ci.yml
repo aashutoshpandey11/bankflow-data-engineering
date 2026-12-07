@@ -35,3 +35,22 @@ jobs:
       - name: Run automated tests
         run: |
           python -m pytest tests/ -v
+
+  bicep-validation:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Bicep CLI
+        run: az bicep install
+
+      - name: Build Bicep template
+        run: az bicep build --file infra/azure/main.bicep
+
+      - name: Lint Bicep template
+        run: az bicep lint --file infra/azure/main.bicep
+
+      - name: Build development parameters
+        run: az bicep build-params --file infra/azure/dev.bicepparam
