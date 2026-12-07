@@ -1,35 +1,60 @@
+
 import os
 
+import streamlit as st
 from dotenv import load_dotenv
 from sqlalchemy import create_engine, text
-
+from sqlalchemy.engine import URL
 
 load_dotenv()
 
-DB_HOST = os.getenv("DB_HOST")
-DB_PORT = os.getenv("DB_PORT")
-DB_NAME = os.getenv("DB_NAME")
-DB_USER = os.getenv("DB_USER")
-DB_PASSWORD = os.getenv("DB_PASSWORD")
+# Prefer the DATABASE_URL environment variable.
+# If unavailable, read it from Streamlit Cloud secrets.
+DATABASE_URL = os.getenv("DATABASE_URL")
 
+if not DATABASE_URL:
+    try:
+        DATABASE_URL = st.secrets.get("DATABASE_URL")
+    except Exception:
+        DATABASE_URL = None
 
-DATABASE_URL = (
-    f"postgresql+psycopg2://{DB_USER}:{DB_PASSWORD}"
-    f"@{DB_HOST}:{DB_PORT}/{DB_NAME}"
-)
+# Fall back to the existing local .env configuration.
+if DATABASE_URL:
+    engine = create_engine(
+        DATABASE_URL,
+        pool_pre_ping=True,
+    )
+else:
+    DB_HOST = os.getenv("DB_HOST")
+    DB_PORT = os.getenv("DB_PORT", "5432")
+    DB_NAME = os.getenv("DB_NAME")
+    DB_USER = os.getenv("DB_USER")
+    DB_PASSWORD = os.getenv("DB_PASSWORD")
 
-engine = create_engine(DATABASE_URL)
+    local_url = URL.create(
+        drivername="postgresql+psycopg2",
+        username=DB_USER,
+        password=DB_PASSWORD,
+        host=DB_HOST,
+        port=int(DB_PORT),
+        database=DB_NAME,
+    )
+
+    engine = create_engine(
+        local_url,
+        pool_pre_ping=True,
+    )
 
 
 def test_connection():
     try:
         with engine.connect() as connection:
             result = connection.execute(text("SELECT 1"))
-            print("✅ PostgreSQL connection successful!")
+            print("PostgreSQL connection successful!")
             print(f"Database test result: {result.scalar()}")
 
     except Exception as error:
-        print("❌ PostgreSQL connection failed!")
+        print("PostgreSQL connection failed!")
         print(f"Error: {error}")
 
 
